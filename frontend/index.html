@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LLM Benchmark Dashboard</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>LLM Benchmark Dashboard</h1>
+      <p class="subtitle">
+        Configure language model services, launch load tests, and compare throughput metrics in real time.
+      </p>
+    </header>
+
+    <main>
+      <section class="card" id="service-config">
+        <h2>Service Configuration</h2>
+        <form id="service-form">
+          <div class="field">
+            <label for="service-name">Service Name</label>
+            <input id="service-name" name="name" type="text" required placeholder="My LLM Endpoint" />
+          </div>
+          <div class="field">
+            <label for="service-endpoint">Endpoint URL</label>
+            <input
+              id="service-endpoint"
+              name="endpoint"
+              type="url"
+              required
+              placeholder="https://api.my-llm.dev/generate"
+            />
+          </div>
+          <div class="field">
+            <label for="service-method">HTTP Method</label>
+            <select id="service-method" name="method">
+              <option value="POST" selected>POST</option>
+              <option value="GET">GET</option>
+              <option value="PUT">PUT</option>
+              <option value="PATCH">PATCH</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="service-timeout">Timeout (seconds)</label>
+            <input id="service-timeout" name="timeout" type="number" step="0.1" value="30" min="1" />
+          </div>
+          <div class="field">
+            <label for="service-description">Description</label>
+            <textarea id="service-description" name="description" rows="2" placeholder="Optional notes"></textarea>
+          </div>
+          <div class="field">
+            <label for="service-headers">Headers (JSON)</label>
+            <textarea id="service-headers" name="headers" rows="3" placeholder='{"Authorization": "Bearer ..."}'></textarea>
+          </div>
+          <div class="field">
+            <label for="service-body">Body Template (JSON)</label>
+            <textarea
+              id="service-body"
+              name="body"
+              rows="6"
+              placeholder='{"messages": [{"role": "user", "content": "{{prompt}}"}], "max_tokens": "{{max_output_tokens}}"}'
+            ></textarea>
+          </div>
+          <button type="submit" class="primary">Save Service</button>
+        </form>
+        <div class="service-list">
+          <h3>Configured Services</h3>
+          <ul id="services"></ul>
+        </div>
+      </section>
+
+      <section class="card" id="benchmark-config">
+        <h2>Run Benchmark</h2>
+        <form id="benchmark-form">
+          <div class="field">
+            <label for="benchmark-name">Benchmark Name</label>
+            <input id="benchmark-name" type="text" required placeholder="Evening load test" />
+          </div>
+          <div class="field">
+            <label for="benchmark-services">Select Services</label>
+            <select id="benchmark-services" multiple required></select>
+            <p class="hint">Use Ctrl/Cmd + click to select multiple services.</p>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="prompt-tokens">Prompt Tokens</label>
+              <input id="prompt-tokens" type="number" value="128" min="1" required />
+            </div>
+            <div class="field">
+              <label for="completion-tokens">Completion Tokens</label>
+              <input id="completion-tokens" type="number" value="256" min="0" required />
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="concurrency">Concurrency</label>
+              <input id="concurrency" type="number" value="4" min="1" required />
+            </div>
+            <div class="field">
+              <label for="total-requests">Total Requests per Service</label>
+              <input id="total-requests" type="number" value="16" min="1" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="prompt-template">Prompt Template</label>
+            <textarea
+              id="prompt-template"
+              rows="3"
+              placeholder="Summarize the following context into bullet points: {{payload}}"
+            ></textarea>
+          </div>
+          <div class="actions">
+            <button type="button" id="preview-prompt" class="secondary">Preview Prompt</button>
+            <button type="submit" class="primary">Launch Benchmark</button>
+          </div>
+        </form>
+        <pre id="prompt-preview" class="preview" hidden></pre>
+      </section>
+
+      <section class="card" id="benchmarks">
+        <h2>Benchmark History</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Created</th>
+              <th>Status</th>
+              <th>Services</th>
+              <th>Duration (ms)</th>
+            </tr>
+          </thead>
+          <tbody id="benchmark-rows"></tbody>
+        </table>
+        <div id="benchmark-detail" class="detail" hidden>
+          <h3 id="detail-title"></h3>
+          <div id="detail-content"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/assets/app.js" type="module"></script>
+  </body>
+</html>
